@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>電波系關鍵字翻譯機</title>
+  <style>
+    :root {
+      --aqua-main: #40E0D0;      /* 主水色 */
+      --aqua-light: #E0F7FA;     /* 淺水色背景 */
+      --aqua-dark: #00ACC1;      /* 深水色強調 */
+      --white: #FFFFFF;
+      --text-color: #2C3E50;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, var(--white) 0%, var(--aqua-light) 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: var(--text-color);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 搜尋輸入欄區塊 */
+    .search-box {
+      width: 100%;
+      display: flex;
+      background: var(--white);
+      border: 3px solid var(--aqua-main);
+      border-radius: 50px;
+      padding: 6px;
+      box-shadow: 0 8px 20px rgba(64, 224, 208, 0.2);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .search-box:focus-within {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 25px rgba(64, 224, 208, 0.35);
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      outline: none;
+      padding: 12px 20px;
+      font-size: 16px;
+      background: transparent;
+      color: var(--text-color);
+    }
+
+    .search-input::placeholder {
+      color: #95A5A6;
+    }
+
+    .search-btn {
+      background: var(--aqua-main);
+      color: var(--white);
+      border: none;
+      border-radius: 40px;
+      padding: 12px 28px;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .search-btn:hover {
+      background: var(--aqua-dark);
+    }
+
+    /* 輸出結果區塊 (預設隱藏，有輸出時才顯示) */
+    .result-area {
+      width: 100%;
+      margin-top: 35px;
+      display: none; /* 初始隱藏 */
+      align-items: flex-start;
+      gap: 20px;
+      animation: fadeIn 0.4s ease forwards;
+    }
+
+    .result-area.active {
+      display: flex;
+    }
+
+    /* 左側角色素材區 */
+    .character-box {
+      width: 110px;
+      height: 110px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: var(--white);
+      border: 3px solid var(--aqua-main);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 172, 193, 0.15);
+    }
+
+    .character-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    /* 右側文字氣泡框 */
+    .speech-bubble {
+      position: relative;
+      background: var(--white);
+      border: 2.5px solid var(--aqua-main);
+      border-radius: 20px;
+      padding: 20px 24px;
+      flex: 1;
+      font-size: 16px;
+      line-height: 1.6;
+      box-shadow: 0 6px 16px rgba(64, 224, 208, 0.15);
+    }
+
+    /* 氣泡框左側小尾巴 */
+    .speech-bubble::before {
+      content: '';
+      position: absolute;
+      left: -14px;
+      top: 32px;
+      border-width: 8px 14px 8px 0;
+      border-style: solid;
+      border-color: transparent var(--aqua-main) transparent transparent;
+    }
+
+    .speech-bubble::after {
+      content: '';
+      position: absolute;
+      left: -10px;
+      top: 34px;
+      border-width: 6px 11px 6px 0;
+      border-style: solid;
+      border-color: transparent var(--white) transparent transparent;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* 手機版微調 */
+    @media (max-width: 480px) {
+      .character-box {
+        width: 80px;
+        height: 80px;
+      }
+      .speech-bubble::before { top: 24px; }
+      .speech-bubble::after { top: 26px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- 單一輸入欄 -->
+    <div class="search-box">
+      <input type="text" id="keywordInput" class="search-input" placeholder="輸入一個詞，接收宇宙電波..." autocomplete="off">
+      <button id="generateBtn" class="search-btn">接收</button>
+    </div>
+
+    <!-- 結果輸出區：左圖右氣泡 -->
+    <div id="resultArea" class="result-area">
+      <div class="character-box">
+        <!-- 【替換素材區】請將下方 src 的網址換成你自己的圖片路徑，例如：src="avatar.png" -->
+        <img id="avatarImg" src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23E0F7FA'/><circle cx='50' cy='42' r='18' fill='%2340E0D0'/><path d='M25 85 C25 65, 75 65, 75 85' fill='%2340E0D0'/><text x='50' y='95' font-size='10' text-anchor='middle' fill='%2300ACC1'>放你的素材</text></svg>" alt="角色素材">
+      </div>
+      <div id="speechBubble" class="speech-bubble"></div>
+    </div>
+  </div>
+
+  <script>
+    const inputEl = document.getElementById('keywordInput');
+    const btnEl = document.getElementById('generateBtn');
+    const resultArea = document.getElementById('resultArea');
+    const speechBubble = document.getElementById('speechBubble');
+
+    // 電波系文案模板庫（可自由擴充）
+    const templates = [
+      (kw) => `會呼吸的空氣其實都在偷偷模仿「${kw}」的形狀，四捨五入我們今天也算是${kw}的一種吧。`,
+      (kw) => `剛才左邊的雲朵跟我打暗號，說「${kw}」其實是平行宇宙掉下來的備用零件，不能隨便拿去泡水喔。`,
+      (kw) => `如果把「${kw}」放在微波爐裡轉三圈，會不會變成昨天忘記吃掉的那顆太陽？`,
+      (kw) => `仔細聽，「${kw}」正在用摩斯密碼跟冰箱裡的布丁聊天，它們決定今晚一起離家出走。`,
+      (kw) => `科學家還沒發現，其實地球每天自轉的動力，有 87% 來自大家對「${kw}」的發呆能量。`,
+      (kw) => `我剛剛問過路邊的電線桿了，它說「${kw}」在禮拜二的下午通常會呈現半透明的狀態。`,
+      (kw) => `只要眨眼的速度夠快，所有的「${kw}」看起來就會像是在跳踢踏舞的企鵝。`,
+      (kw) => `其實沒有所謂的「${kw}」，那只是大腦為了防止我們突然學會飛翔而設定的可愛貼圖。`
+    ];
+
+    // 特定關鍵字彩蛋（可直接對應你舉的例子）
+    const specialKeywords = {
+      "魚類": "會游泳的人類其實就是沒有魚鰭的魚，四捨五入我們都是魚類。"
+    };
+
+    function generateDenpaText() {
+      const keyword = inputEl.value.trim();
+      if (!keyword) return;
+
+      let outputText = "";
+
+      // 檢查是否有特定彩蛋，否則隨機抽取模板套入關鍵字
+      if (specialKeywords[keyword]) {
+        outputText = specialKeywords[keyword];
+      } else {
+        const randomIndex = Math.floor(Math.random() * templates.length);
+        outputText = templates[randomIndex](keyword);
+      }
+
+      // 顯示結果區塊並更新氣泡文字
+      speechBubble.textContent = outputText;
+      resultArea.classList.remove('active');
+      // 觸發重繪以重新播放淡入動畫
+      void resultArea.offsetWidth; 
+      resultArea.classList.add('active');
+    }
+
+    // 點擊按鈕或按下 Enter 觸發
+    btnEl.addEventListener('click', generateDenpaText);
+    inputEl.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') {
+        generateDenpaText();
+      }
+    });
+  </script>
+</body>
+</html>
